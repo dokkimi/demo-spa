@@ -2,4 +2,8 @@ node_modules
 dist
 .DS_Store
 *.log
-.yarn/install-state.gz
+
+# Yarn 4: keep the checked-in release, ignore the rest
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
