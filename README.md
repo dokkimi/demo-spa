@@ -1,7 +1,7 @@
 # Dokkimi Demo SPA
 
-A React single-page app that demonstrates Dokkimi's namespace routing, traffic
-interception, and UI e2e testing. Use this repo as a working example of how to
+A React single-page app that demonstrates Dokkimi's traffic interception and UI
+e2e testing. Use this repo as a working example of how to
 write `.dokkimi/` test definitions for a browser-based application.
 
 ## Scenarios
@@ -11,8 +11,8 @@ Select a scenario from the top tabs.
 ### 1. Routing Test (`data-testid="tab-routing"`)
 
 Enter a service name + endpoint, click submit, see the raw response headers and
-body. Useful for smoke-verifying that requests from an embedded UI get the
-`X-Dokkimi-Routed-Through-Namespace: true` header.
+body. Useful for checking that the browser can reach a service inside the
+Dokkimi environment.
 
 Key selectors: `routing-service-input`, `routing-endpoint-input`,
 `routing-submit`, `routing-result`, `routing-status`, `routing-response-body`,
@@ -25,7 +25,7 @@ Drives a Postgres database through traffic-tester. Every button issues a
 executes it and returns the rows, which the page renders.
 
 This is the scenario the Dokkimi UI e2e tests drive (see
-[`.dokkimi/demo-spa/`](.dokkimi/demo-spa/)).
+[`.dokkimi/`](.dokkimi/)).
 
 Key selectors:
 
@@ -52,7 +52,7 @@ Defaults:
 - traffic-tester host: `traffic-tester`
 - postgres conn-string: `postgresql://dokkimi:dokkimi@postgres-db:5432/dokkimi`
 
-Both match what the `.dokkimi/demo-spa/` fixture deploys, so the e2e tests run
+Both match what the `.dokkimi/` definitions deploy, so the e2e tests run
 without any config input. During standalone `yarn dev` you can override via
 the disclosed inputs (or by setting `window.__DOKKIMI_TRAFFIC_TESTER_URL` /
 `window.__DOKKIMI_PG_CONN` in `index.html`).
@@ -81,7 +81,7 @@ docker build -t demo-spa:latest .
 ## Running e2e in Dokkimi
 
 Six UI e2e definitions live under
-[`.dokkimi/demo-spa/definitions/`](.dokkimi/demo-spa/definitions/):
+[`.dokkimi/definitions/`](.dokkimi/definitions/):
 
 | File                       | What it covers                                                                                                                                                                                        |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -94,23 +94,21 @@ Six UI e2e definitions live under
 
 Prerequisites:
 
-1. Docker daemon running.
-2. A Kubernetes cluster Dokkimi is pointed at (`dokkimi config`).
-3. Built + pushed images:
-   - `demo-spa:latest` (built from this repo)
-   - `ghcr.io/dokkimi/traffic-tester:latest`
-   - `ghcr.io/dokkimi/test-agent:latest`
+1. Docker running.
+2. The Dokkimi CLI (`npm install -g dokkimi` or `brew install dokkimi/tap/dokkimi`).
+3. The app image built locally: `docker build -t demo-spa:latest .`
+   (Dokkimi pulls `ghcr.io/dokkimi/traffic-tester` and its own images itself.)
 
 Run one:
 
 ```bash
-dokkimi run .dokkimi/demo-spa/definitions/list-users-ui-e2e.yaml
+dokkimi run .dokkimi/definitions/list-users-ui-e2e.yaml
 ```
 
 Or the whole set:
 
 ```bash
-dokkimi run .dokkimi/demo-spa
+dokkimi run .dokkimi
 ```
 
 After the run completes, inspect the correlated timeline:
@@ -126,7 +124,7 @@ and DB events correlated by timestamp window.
 ## Validating the definitions
 
 ```bash
-dokkimi validate .dokkimi/demo-spa
+dokkimi validate .dokkimi
 ```
 
 Checks all definitions against `@dokkimi/definition-validator`, including the
